@@ -1,0 +1,144 @@
+import React, { useState } from "react";
+
+const questions = [
+  {
+    q: "데이트에서 가장 중요한 것은?",
+    options: [
+      { text: "재미", type: "fun" },
+      { text: "편안함", type: "calm" },
+      { text: "설렘", type: "romantic" },
+      { text: "계획성", type: "planner" }
+    ]
+  },
+  {
+    q: "연락 스타일은?",
+    options: [
+      { text: "자주 연락", type: "romantic" },
+      { text: "필요할 때만", type: "calm" },
+      { text: "재밌게 수다", type: "fun" },
+      { text: "정해진 시간", type: "planner" }
+    ]
+  },
+  {
+    q: "싸웠을 때 나는?",
+    options: [
+      { text: "바로 풀기", type: "romantic" },
+      { text: "시간 갖기", type: "calm" },
+      { text: "장난으로 풀기", type: "fun" },
+      { text: "논리적으로 해결", type: "planner" }
+    ]
+  },
+  {
+    q: "이상적인 데이트는?",
+    options: [
+      { text: "놀이공원", type: "fun" },
+      { text: "카페", type: "calm" },
+      { text: "야경", type: "romantic" },
+      { text: "계획된 여행", type: "planner" }
+    ]
+  },
+  {
+    q: "연애에서 나는?",
+    options: [
+      { text: "분위기 메이커", type: "fun" },
+      { text: "안정적인 사람", type: "calm" },
+      { text: "사랑 표현 많이", type: "romantic" },
+      { text: "리드하는 사람", type: "planner" }
+    ]
+  }
+];
+
+const results = {
+  fun: {
+    title: "🎉 활발한 즐거움형",
+    desc: "당신은 연애에서 재미와 에너지를 중요하게 생각해요.",
+    match: "차분형 또는 계획형과 궁합이 좋아요."
+  },
+  calm: {
+    title: "🌿 안정적인 힐링형",
+    desc: "편안함과 신뢰를 중요하게 여기는 스타일이에요.",
+    match: "활발형 또는 로맨틱형과 잘 맞아요."
+  },
+  romantic: {
+    title: "💖 감성 로맨틱형",
+    desc: "사랑 표현과 감정을 중요하게 생각해요.",
+    match: "차분형 또는 계획형과 궁합이 좋아요."
+  },
+  planner: {
+    title: "📅 계획적인 리더형",
+    desc: "연애에서도 체계와 책임감을 중요하게 생각해요.",
+    match: "활발형 또는 로맨틱형과 잘 맞아요."
+  }
+};
+
+export default function App() {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const [result, setResult] = useState(null);
+
+  const handleAnswer = (type) => {
+    const newAnswers = [...answers, type];
+    setAnswers(newAnswers);
+
+    if (step + 1 < questions.length) {
+      setStep(step + 1);
+    } else {
+      calculateResult(newAnswers);
+    }
+  };
+
+  const calculateResult = (answers) => {
+    const count = {};
+    answers.forEach((a) => {
+      count[a] = (count[a] || 0) + 1;
+    });
+
+    const top = Object.keys(count).reduce((a, b) =>
+      count[a] > count[b] ? a : b
+    );
+
+    setResult(results[top]);
+  };
+
+  const reset = () => {
+    setStep(0);
+    setAnswers([]);
+    setResult(null);
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-pink-50 p-4">
+      <div className="bg-white p-6 rounded-2xl shadow-lg w-full max-w-md text-center">
+        {!result ? (
+          <>
+            <h1 className="text-xl font-bold mb-4">연애 스타일 테스트</h1>
+            <p className="mb-6">{questions[step].q}</p>
+            <div className="space-y-2">
+              {questions[step].options.map((opt, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleAnswer(opt.type)}
+                  className="w-full bg-pink-200 hover:bg-pink-300 p-2 rounded-xl"
+                >
+                  {opt.text}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <h1 className="text-2xl font-bold mb-2">{result.title}</h1>
+            <p className="mb-4">{result.desc}</p>
+            <p className="mb-6 font-semibold">💡 궁합: {result.match}</p>
+            <button
+              onClick={reset}
+              className="bg-pink-400 text-white px-4 py-2 rounded-xl"
+            >
+              다시 하기
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
